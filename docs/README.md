@@ -2,6 +2,9 @@
 
 Using the library:
 
+Start with [the agent guide](agents.md) when automating a task: read-only preflight, method selection,
+permissions, browser ownership and recovery.
+
 1. [Install](install.md) — the library, and the app it talks to.
 2. [Connecting](connecting.md) — how `Wily.connect()` finds the app on macOS, Windows and Linux.
 3. [Proxies](proxies.md) — `wily.proxies`.

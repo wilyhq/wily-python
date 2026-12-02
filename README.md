@@ -22,12 +22,24 @@ with Wily.connect() as wily:                       # finds the running app throu
     with wily.profiles.running(profile.id) as devtools:  # browser opens through the proxy, stops at the end
         print(devtools.http_url)                         # CDP endpoint for Playwright / Puppeteer
 
-    running = wily.profiles.attach(profile_id)           # a profile already running here, e.g. from the app's window
-    print(running.devtools.http_url, running.proxy_server)
+    # To attach to a profile somebody already started, instead of launching one:
+    # running = wily.profiles.attach(profile.id)
+    # print(running.devtools.http_url, running.proxy_server)
 ```
 
 Requires Python 3.11+ and a running wily app (or `wily serve` on a machine without a window); profiles and proxies
 need a signed-in account.
+
+## For AI agents
+
+- **Using the SDK:** read [docs/agents.md](docs/agents.md) for a read-only preflight, a task-to-method map,
+  permissions, secrets, browser ownership and error recovery. Start with
+  `uv run docs/examples/quickstart.py`; do not run the mutation examples as a connectivity check.
+- **Changing this repository:** read [AGENTS.md](AGENTS.md), which points to the shared rules in
+  [CLAUDE.md](CLAUDE.md). Follow [docs/development.md](docs/development.md): `make sync`, then `make check`;
+  update code, tests, guide and example together, and require green CI before declaring the change ready.
+- This is a client for an **already running local app**, not an app installer or a direct cloud API client.
+  Do not create/delete records, sign out, or stop somebody else's browser merely to test the connection.
 
 ## Documentation
 

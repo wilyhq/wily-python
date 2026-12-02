@@ -6,6 +6,8 @@ GitLab paths, customer names or tokens.
 
 ## Where things are
 
+- `docs/agents.md` — the operating guide for agents **using** the SDK. Read it before touching a real account
+  or a browser; repository tests do not require either.
 - `docs/` — the user guides and `docs/examples/`; `docs/development.md` — the gates; `docs/architecture/OVERVIEW.md`
   — where code goes. **Read OVERVIEW before adding a module**: the layer decides where it lives.
 - `src/wily_client/` — contexts `app_context`, `proxy_context`, `profile_context`, shared kernel `common`,
