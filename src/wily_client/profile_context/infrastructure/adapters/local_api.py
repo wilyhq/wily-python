@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from wily_client.common.domains.errors import NotFoundError, UnsupportedError
+from wily_client.common.domains.errors import ConflictError, NotFoundError, UnsupportedError
 from wily_client.common.infrastructure.local_api import LONG_TIMEOUT, NO_ROUTE
 from wily_client.profile_context.domains.entities.profile import Folder, Profile
 from wily_client.profile_context.domains.value_objects.profile import Launch, ProfileProxy
@@ -51,7 +51,17 @@ class ProfileLocalApiAdapter:
         return _profile(self._api.call('POST', _path(profile_id, '/clone')))
 
     def launch(self, profile_id: str) -> Launch:
-        d = self._api.call('POST', _path(profile_id, '/launch'), timeout=LONG_TIMEOUT)
+        try:
+            d = self._api.call('POST', _path(profile_id, '/launch'), timeout=LONG_TIMEOUT)
+        except ConflictError as e:
+            if not e.message.startswith('no browser core is installed for this machine'):
+                raise
+            raise ConflictError(
+                f'{e.message}. Open Desktop → Browser cores and select Download for a core for this machine, '
+                'or run `wily --local cores list` and `wily --local cores install <id>` with an ID from that list. '
+                'Wait for installation to finish, then launch the profile again.',
+                status=e.status,
+            ) from e
         return Launch.model_validate({**d, **(d.get('launched') or {})})
 
     def proxy(self, profile_id: str) -> ProfileProxy | None:

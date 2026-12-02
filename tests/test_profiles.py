@@ -6,7 +6,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
-from fake_app import FORWARDER
+from fake_app import FORWARDER, err
 from pydantic import ValidationError
 
 from wily_client import ConflictError, Launch, ProfileOs, UnsupportedError, Wily
@@ -165,3 +165,18 @@ def test_proxy_of_a_profile_from_an_app_without_the_route(wily: Wily, fake: Fake
     fake.routes = [r for r in fake.routes if not r[1].pattern.endswith('/proxy$')]
     with pytest.raises(UnsupportedError, match='update it'):
         wily.profiles.proxy(wily.profiles.create(name='a').id)
+
+
+@pytest.mark.parametrize(
+    'message', ['no browser core is installed for this machine (the profile asks for `auto`)', 'already running']
+)
+def test_launch_recovery(wily: Wily, fake: FakeApp, message: str) -> None:
+    fake.routes.insert(0, ('POST', re.compile('/v1/profiles/test/launch$'), lambda **_: err(409, 'conflict', 6, message)))
+    with pytest.raises(ConflictError) as caught:
+        wily.profiles.launch('test')
+    assert caught.value.status == 409
+    if message == 'already running':
+        assert caught.value.message == message
+    else:
+        assert 'Browser cores' in caught.value.message
+        assert 'wily --local cores install <id>' in caught.value.message

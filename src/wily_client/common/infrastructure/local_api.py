@@ -13,6 +13,7 @@ import httpx
 
 from wily_client.common.domains.door import Door, DoorKind
 from wily_client.common.domains.errors import UnavailableError, WilyError, error_for
+from wily_client.common.infrastructure.startup import startup_hint
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -86,6 +87,8 @@ class LocalApi:
             )
         except httpx.TimeoutException as e:
             raise UnavailableError(f'the wily app did not answer {method} {path} in time: {e}') from e
+        except httpx.ConnectError as e:
+            raise UnavailableError(f'cannot reach the wily app at {self.door.address}: {e}. {startup_hint()}') from e
         except httpx.TransportError as e:
             raise UnavailableError(f'cannot reach the wily app at {self.door.address}: {e}') from e
         log.debug('%s %s -> %s', method, path, response.status_code)

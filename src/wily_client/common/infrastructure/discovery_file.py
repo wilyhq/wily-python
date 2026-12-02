@@ -8,18 +8,17 @@ from pydantic import ValidationError
 
 from wily_client.common.domains.door import Discovery
 from wily_client.common.domains.errors import UnavailableError
+from wily_client.common.infrastructure.startup import startup_hint
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-NOT_RUNNING = 'the wily app is not running: start it, or run `wily serve` (no discovery file at {path})'
 
 
 def read_discovery(path: Path) -> Discovery:
     try:
         text = path.read_text(encoding='utf-8')
     except FileNotFoundError:
-        raise UnavailableError(NOT_RUNNING.format(path=path)) from None
+        raise UnavailableError(f'the wily app is not running (no discovery file at {path}). {startup_hint()}') from None
     except OSError as e:
         raise UnavailableError(f'cannot read {path}: {e}') from e
     try:

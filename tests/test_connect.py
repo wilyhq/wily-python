@@ -9,6 +9,7 @@ import pytest
 
 from wily_client import DoorKind, UnavailableError, UnsupportedError, Wily
 from wily_client.common.infrastructure.data_dir import data_dir
+from wily_client.common.infrastructure.startup import startup_hint
 
 if TYPE_CHECKING:
     from fake_app import FakeApp
@@ -27,13 +28,13 @@ def test_door_matches_the_os(wily: Wily) -> None:
 
 
 def test_no_discovery_file_means_not_running(tmp_path: Path) -> None:
-    with pytest.raises(UnavailableError, match='not running'):
+    with pytest.raises(UnavailableError, match='wily serve'):
         Wily.connect(tmp_path)
 
 
 def test_dead_door_is_unavailable(tmp_path: Path) -> None:
     (tmp_path / 'desktop.json').write_text(json.dumps({'pid': 1, 'port': 9, 'token': 't', 'app': 'x'}))
-    with Wily.connect(tmp_path) as w, pytest.raises(UnavailableError, match='cannot reach'):
+    with Wily.connect(tmp_path) as w, pytest.raises(UnavailableError, match='wily serve'):
         w.app.health()
 
 
@@ -72,3 +73,8 @@ def test_a_large_answer_arrives_whole_over_every_door(wily: Wily, fake: FakeApp)
     profiles = wily.profiles.list()
     assert len(profiles) == 400
     assert profiles[-1].notes == 'x' * 1000
+
+
+@pytest.mark.parametrize(('platform', 'action'), [('darwin', 'open -a wily'), ('win32', 'Start'), ('linux', 'wily serve')])
+def test_platform_startup_hint(platform: str, action: str) -> None:
+    assert action in startup_hint(platform)
