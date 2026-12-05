@@ -51,6 +51,20 @@ def test_update_refuses_a_lost_change(wily: Wily) -> None:
     assert wily.profiles.update(wily.profiles.get(profile.id), notes='mine').notes == 'mine'
 
 
+def test_core_and_storage_changes_go_through_local_api_with_etag(wily: Wily, fake: FakeApp) -> None:
+    profile = wily.profiles.create(name='synthetic', local=False)
+    assert profile.local is False
+    current = wily.profiles.get(profile.id)
+    updated = wily.profiles.update(current, core='wily-159-test', local=True)
+    assert updated.core == 'wily-159-test'
+    assert updated.local is True
+    assert fake.requests[-1][3] == {'core': 'wily-159-test', 'local': True}
+    assert fake.requests[-1][2]['if-match'] == current.etag
+    with pytest.raises(ConflictError):
+        wily.profiles.update(current, local=False)
+    assert wily.profiles.update(wily.profiles.get(profile.id), local=False).local is False
+
+
 def test_launch_devtools_and_stop(wily: Wily, fake: FakeApp) -> None:
     profile = wily.profiles.create(name='run')
     launch = wily.profiles.launch(profile.id)

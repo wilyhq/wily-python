@@ -18,6 +18,7 @@ class Profile(Entity):
     notes: str = ''
     os: str = ''
     core: str = ''
+    local: bool = False
     proxy: ProxyRef | None = None
     geo_from_proxy: bool = True
     timezone: str | None = None

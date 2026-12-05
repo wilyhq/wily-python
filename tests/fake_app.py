@@ -199,6 +199,7 @@ class FakeApp:
             'bookmarks': body.get('bookmarks') or [],
             'launch_args': body.get('launch_args') or [],
             'state': 'stopped',
+            'local': body.get('local', False),
             'session': None,
             'pinned': False,
             'version': 1,

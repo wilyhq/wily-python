@@ -50,6 +50,7 @@ class _ProfileFields(DataTransferObject):
     notes: str | None = None
     os: ProfileOs | None = None
     core: str | None = None
+    local: bool | None = None
     proxy_id: Uuid | None = None
     geo_from_proxy: bool | None = None
     timezone: Timezone | None = None

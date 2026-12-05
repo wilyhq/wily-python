@@ -42,6 +42,8 @@ Checked by pydantic before sending (`ProfileDraft`, `ProfileChanges`):
 | `start_url` | http:// or https:// only |
 | `timezone` | an IANA name, `Europe/Berlin` |
 | `locale` | `de`, `de-DE` |
+| `core` | installed/catalog core id; only changes the profile's selected browser core |
+| `local` | `True`: state on this device; `False`: cloud state (subject to quota) |
 | `launch_args` | at most 50 switches like `--start-maximized`, each ≤ 200 characters; switches wily sets itself or that open the browser to others (`--remote-debugging-*`, `--proxy-*`, `--user-data-dir`, `--headless`, `--user-agent`, `--lang`, …) are refused |
 | `bookmarks` | at most 500 `{url, title, folder}` |
 | unknown field | refused |
@@ -60,6 +62,22 @@ except ConflictError:
 ```
 
 `update(profile_id, …)` with a bare id writes unconditionally.
+
+## Browser core and storage
+
+```python
+current = wily.profiles.get(profile_id)
+updated = wily.profiles.update(current, core='wily-159-0045-mac-arm64')
+assert updated.core == 'wily-159-0045-mac-arm64'
+# Only after explicitly accepting permanent deletion of cloud snapshots:
+local = wily.profiles.update(updated, local=True)
+assert local.local is True
+```
+
+`local=True` on an existing cloud profile permanently deletes its server snapshots, cookies and
+site state; it does not transfer them to the device. `local=False` checks cloud profile quota.
+Read a fresh profile and pass its ETag on every change; test on a synthetic profile, never a
+person's active profile.
 
 ## Launch, drive with Playwright, stop
 

@@ -21,6 +21,10 @@ reason on the same line. A new public name goes into `wily_client/__init__.py` a
 
 ## Three operating systems
 
+Business operations cannot exist only in the desktop UI: when a profile action needs UI to be
+tested, expose and test it through the local API, this client, the TypeScript client and `wily` CLI.
+Use isolated fixtures, not a person's profiles. GUI tests remain necessary for clicks and layout.
+
 Everything must work on macOS, Windows and Linux. Before using a path, a socket, a process call or a shell command,
 ask what it does on the other two. Windows code is guarded with `if sys.platform == 'win32'` (`make typecheck` checks the
 branches of all three OSes from any machine). Makefile recipes stay POSIX shell, run from Git Bash on Windows.

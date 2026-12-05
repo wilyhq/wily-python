@@ -15,6 +15,7 @@ def main() -> None:
         folder = wily.profiles.create_folder('Shops')
         profile = wily.profiles.create(
             name='shop-de-1',
+            local=True,  # New synthetic profile: no cloud snapshots to delete.
             folder_id=folder.id,
             os=ProfileOs.WINDOWS11,
             proxy_id=proxy.id,
