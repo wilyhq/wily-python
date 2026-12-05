@@ -42,5 +42,11 @@ class ProxyLocalApiAdapter:
     def check_draft(self, draft: ProxyDraft) -> ProxyCheck:
         return ProxyCheck.model_validate(self._api.call('POST', '/v1/proxies/check', json=draft.to_body())['check'])
 
+    def check_local(self, proxy_id: str) -> dict[str, Any]:
+        return self._api.call('POST', _path(proxy_id, '/check-local'))
+
+    def check_draft_local(self, draft: ProxyDraft) -> dict[str, Any]:
+        return self._api.call('POST', '/v1/proxies/check-local', json=draft.to_body())
+
     def import_text(self, request: ProxyImport) -> dict[str, Any]:
         return self._api.call('POST', '/v1/proxies/import', json=request.to_body())

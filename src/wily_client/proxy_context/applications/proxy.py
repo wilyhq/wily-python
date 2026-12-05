@@ -53,6 +53,13 @@ class ProxyApplication:
         """Checks a proxy before saving it."""
         return self._gateway.check_draft(draft or ProxyDraft(**fields))
 
+    def check_local(self, proxy_id: str) -> dict[str, Any]:
+        """Probe from this computer; return the full diagnostic journal as `report`."""
+        return self._gateway.check_local(proxy_id)
+
+    def check_draft_local(self, draft: ProxyDraft | None = None, **fields: Any) -> dict[str, Any]:
+        return self._gateway.check_draft_local(draft or ProxyDraft(**fields))
+
     def import_text(self, text: str, *, dry_run: bool = True) -> dict[str, Any]:
         """Imports a pasted list. The default only parses: pass `dry_run=False` to save."""
         return self._gateway.import_text(ProxyImport(text=text, dry_run=dry_run))

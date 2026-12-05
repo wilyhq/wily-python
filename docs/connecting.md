@@ -66,3 +66,17 @@ The library is an `httpx` client. On a socket it uses `httpx.HTTPTransport(uds=�
 (`NamedPipeTransport`) feeds httpcore a pipe opened with overlapped I/O from the standard library — the same calls
 `multiprocessing` uses — so there is no `pywin32` dependency and timeouts work. Each answer is the JSON of the
 matching `wily … --json` command; the local API's own schema is at `wily.app.openapi()` (apps after 0.1.6).
+
+## Account and machine status
+
+`wily.app.workspace()` returns the workspace, plan, limits and usage as a dictionary;
+`wily.app.devices()` returns the device list. `cores()` lists builds; `core_changelog(id)`
+returns public release notes. `core_channel(name, enabled)`, `install_core(id)` and
+`remove_core(id)` change installed builds. `settings()`, `set_setting(key, value)` (pass
+`None` to reset) and `sync_settings()` expose the same machine settings as the window.
+`refresh_cores()`, `core_status(id)`, `launch_core(id, **options)`, `rename_device(id, name)`,
+`revoke_device(id)`, `check_update(channel=None)` and `apply_update(channel=None)` expose
+the remaining local operations. An app update replaces the installed program: call it only
+after inspecting `check_update`.
+Core installation may take minutes. Avoid logging a full diagnostics report or settings
+document when it contains private connection information.

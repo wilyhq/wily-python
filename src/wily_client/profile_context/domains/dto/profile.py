@@ -55,6 +55,7 @@ class _ProfileFields(DataTransferObject):
     geo_from_proxy: bool | None = None
     timezone: Timezone | None = None
     locale: Locale | None = None
+    languages: Annotated[list[Locale], Field(min_length=1, max_length=10)] | None = None
     webrtc: WebrtcMode | None = None
     start_url: HttpUrl | None = None
     bookmarks: Bookmarks | None = None

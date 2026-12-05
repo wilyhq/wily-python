@@ -47,3 +47,54 @@ class AppApplication:
     def openapi(self) -> dict[str, Any]:
         """The local API's own OpenAPI schema (apps after 0.1.6)."""
         return self._gateway.openapi()
+
+    def workspace(self) -> dict[str, Any]:
+        return self._gateway.workspace()
+
+    def core_changelog(self, core_id: str) -> list[str]:
+        return self._gateway.core_changelog(core_id)
+
+    def cores(self) -> dict[str, Any]:
+        return self._gateway.cores()
+
+    def core_channel(self, name: str, enabled: bool) -> dict[str, Any]:
+        return self._gateway.core_channel(name, enabled)
+
+    def install_core(self, core_id: str) -> dict[str, Any]:
+        return self._gateway.install_core(core_id)
+
+    def remove_core(self, core_id: str) -> dict[str, Any]:
+        return self._gateway.remove_core(core_id)
+
+    def settings(self) -> dict[str, Any]:
+        return self._gateway.settings()
+
+    def set_setting(self, key: str, value: str | None) -> dict[str, Any]:
+        return self._gateway.set_setting(key, value)
+
+    def sync_settings(self) -> dict[str, Any]:
+        return self._gateway.sync_settings()
+
+    def devices(self) -> dict[str, Any]:
+        return self._gateway.devices()
+
+    def rename_device(self, device_id: str, name: str) -> dict[str, Any]:
+        return self._gateway.rename_device(device_id, name)
+
+    def revoke_device(self, device_id: str) -> dict[str, Any]:
+        return self._gateway.revoke_device(device_id)
+
+    def refresh_cores(self) -> dict[str, Any]:
+        return self._gateway.refresh_cores()
+
+    def core_status(self, core_id: str) -> dict[str, Any]:
+        return self._gateway.core_status(core_id)
+
+    def launch_core(self, core_id: str, **options: Any) -> dict[str, Any]:
+        return self._gateway.launch_core(core_id, options)
+
+    def check_update(self, channel: str | None = None) -> dict[str, Any]:
+        return self._gateway.check_update(channel)
+
+    def apply_update(self, channel: str | None = None) -> dict[str, Any]:
+        return self._gateway.apply_update(channel)

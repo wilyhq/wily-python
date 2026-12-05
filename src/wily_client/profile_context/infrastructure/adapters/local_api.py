@@ -35,7 +35,7 @@ class ProfileLocalApiAdapter:
         return _profile(self._api.call('GET', _path(profile_id)))
 
     def create(self, draft: ProfileDraft) -> Profile:
-        return _profile(self._api.call('POST', '/v1/profiles', json=draft.to_body()))
+        return _profile(self._api.call('POST', '/v1/profiles', json={'local': True, **draft.to_body()}))
 
     def update(self, profile_id: str, changes: ProfileChanges, if_match: str | None) -> Profile:
         headers = {'If-Match': if_match} if if_match else None
@@ -47,8 +47,20 @@ class ProfileLocalApiAdapter:
     def restore(self, profile_id: str) -> Profile:
         return _profile(self._api.call('POST', _path(profile_id, '/restore')))
 
-    def clone(self, profile_id: str) -> Profile:
-        return _profile(self._api.call('POST', _path(profile_id, '/clone')))
+    def clone(self, profile_id: str, cookies: bool = False) -> Profile:
+        return _profile(self._api.call('POST', _path(profile_id, '/clone'), json={'cookies': cookies}))
+
+    def batch(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._api.call('POST', '/v1/profiles/batch', json=body)
+
+    def defaults(self) -> dict[str, Any]:
+        return self._api.call('GET', '/v1/profile-defaults')
+
+    def set_defaults(self, fields: dict[str, Any]) -> dict[str, Any]:
+        return self._api.call('PUT', '/v1/profile-defaults', json=fields)
+
+    def stop_by_id(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('POST', _path(profile_id, '/stop'), timeout=LONG_TIMEOUT)
 
     def launch(self, profile_id: str) -> Launch:
         try:
@@ -85,3 +97,37 @@ class ProfileLocalApiAdapter:
 
     def delete_folder(self, folder_id: str) -> None:
         self._api.call('DELETE', f'/v1/profile-folders/{quote(folder_id, safe="")}')
+
+    def rename_folder(self, folder_id: str, name: str) -> Folder:
+        path = f'/v1/profile-folders/{quote(folder_id, safe="")}'
+        return Folder.model_validate(self._api.call('PATCH', path, json={'name': name})['folder'])
+
+    def cookies(self, profile_id: str, values: bool) -> dict[str, Any]:
+        return self._api.call('GET', _path(profile_id, '/cookies'), params={'values': values})
+
+    def import_cookies(self, profile_id: str, cookies: builtins.list[dict[str, Any]], replace: bool) -> dict[str, Any]:
+        return self._api.call('POST', _path(profile_id, '/cookies/import'), json={'cookies': cookies, 'replace': replace})
+
+    def delete_cookies(self, profile_id: str, cookies: builtins.list[dict[str, Any]]) -> dict[str, Any]:
+        return self._api.call('POST', _path(profile_id, '/cookies/delete'), json={'cookies': cookies})
+
+    def clear_cookies(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('DELETE', _path(profile_id, '/cookies'))
+
+    def export_cookies(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('GET', _path(profile_id, '/cookies/export'))
+
+    def snapshots(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('GET', _path(profile_id, '/snapshots'))
+
+    def restore_snapshot(self, profile_id: str, snapshot_id: str) -> dict[str, Any]:
+        return self._api.call('POST', _path(profile_id, f'/snapshots/{quote(snapshot_id, safe="")}/restore'))
+
+    def state_access(self, profile_id: str, page: int, limit: int) -> dict[str, Any]:
+        return self._api.call('GET', _path(profile_id, '/state-access'), params={'page': page, 'limit': limit})
+
+    def import_text(self, text: str, dry_run: bool) -> dict[str, Any]:
+        return self._api.call('POST', '/v1/profiles/import', json={'text': text, 'dry_run': dry_run})
+
+    def bulk(self, action: str, ids: builtins.list[str], **fields: Any) -> dict[str, Any]:
+        return self._api.call('POST', '/v1/profiles/bulk', json={'action': action, 'ids': ids, **fields})

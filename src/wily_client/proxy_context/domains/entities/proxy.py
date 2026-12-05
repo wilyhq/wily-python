@@ -26,6 +26,8 @@ class Proxy(Entity):
     password: str | None = Field(default=None, repr=False)
     kind: ProxyKind = ProxyKind.UNKNOWN
     country: str | None = None
+    has_rotate_url: bool = False
+    usage_30d_bytes: int | None = None
     notes: str = ''
     last_check: ProxyCheck | None = None
     profiles_count: int = 0

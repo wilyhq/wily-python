@@ -25,8 +25,11 @@ def main() -> None:
         )
         check = wily.proxies.check_draft(draft)  # before saving
         print('exit', check.exit_ip, check.exit_country, check.latency_ms, 'ms')
+        local = wily.proxies.check_draft_local(draft)
+        print('local check', local['report']['summary'] if local['report'] else 'invalid proxy')
 
         proxy = wily.proxies.create(draft)
+        print('journal', wily.proxies.check_local(proxy.id)['report']['check_id'])
         proxy = wily.proxies.update(proxy.id, notes='bought 2026-11')  # only `notes` is sent
         print(proxy.name, proxy.url(with_credentials=False))
 

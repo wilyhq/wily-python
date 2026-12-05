@@ -65,6 +65,29 @@ def test_core_and_storage_changes_go_through_local_api_with_etag(wily: Wily, fak
     assert wily.profiles.update(wily.profiles.get(profile.id), local=False).local is False
 
 
+def test_languages_and_state_operations_are_reachable_without_the_window(wily: Wily, fake: FakeApp) -> None:
+    profile = wily.profiles.create(name='synthetic', languages=['ru-RU', 'de-DE'])
+    assert profile.languages == ['ru-RU', 'de-DE']
+    assert wily.profiles.update(wily.profiles.get(profile.id), languages=None).languages is None
+    assert wily.profiles.cookies(profile.id)['cookies'] == []
+    assert wily.profiles.export_cookies(profile.id)['cookies'] == []
+    assert wily.profiles.import_cookies(profile.id, [{'name': 'demo', 'domain': 'example.com', 'value': 'x'}])['removed'] == 1
+    assert wily.profiles.delete_cookies(profile.id, [{'name': 'demo', 'domain': 'example.com'}])['removed'] == 1
+    assert wily.profiles.clear_cookies(profile.id)['removed'] == 1
+    snapshot = wily.profiles.snapshots(profile.id)['snapshots'][0]['id']
+    wily.profiles.restore_snapshot(profile.id, snapshot)
+    assert wily.profiles.state_access(profile.id)['access'] == []
+    assert wily.profiles.import_text('name\nsynthetic')['created'] == 0
+    assert wily.profiles.batch({'count': 2, 'prefix': 'Synthetic'})['profiles'] == []
+    assert wily.profiles.defaults()['defaults']['name_template'] == 'synthetic {n}'
+    assert wily.profiles.set_defaults(name_template='Test {n}')['defaults']['name_template'] == 'synthetic {n}'
+    assert wily.profiles.stop_by_id(profile.id)['profile']['state'] == 'stopped'
+    assert wily.profiles.bulk('move', [profile.id], folder_id=None)['changed'] == 1
+    folder = wily.profiles.create_folder('A')
+    assert wily.profiles.rename_folder(folder.id, 'B').name == 'B'
+    assert fake.requests[-1][0:2] == ('PATCH', f'/v1/profile-folders/{folder.id}')
+
+
 def test_launch_devtools_and_stop(wily: Wily, fake: FakeApp) -> None:
     profile = wily.profiles.create(name='run')
     launch = wily.profiles.launch(profile.id)

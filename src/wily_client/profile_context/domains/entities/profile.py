@@ -23,6 +23,7 @@ class Profile(Entity):
     geo_from_proxy: bool = True
     timezone: str | None = None
     locale: str | None = None
+    languages: list[str] | None = None
     webrtc: str = 'proxy'
     start_url: str | None = None
     bookmarks: list[Bookmark] = Field(default_factory=list)

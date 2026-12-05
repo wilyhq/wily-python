@@ -12,6 +12,7 @@ in the web console and on every device signed in to the same account.
 | `delete(id)` | delete it |
 | `check(id)` | check a saved proxy from the server → `ProxyCheck` (exit IP, country, latency) |
 | `check_draft(draft)` | the same before saving |
+| `check_local(id)` / `check_draft_local(draft)` | probe from this machine, return `{'report': journal}` |
 | `import_text(text, dry_run=True)` | a pasted list, one per line; dry run by default |
 
 ```python
@@ -44,10 +45,14 @@ before the call leaves the script, and a bad value raises `pydantic.ValidationEr
 
 `update` sends only the fields you pass: `update(id, notes='x')` changes the notes and nothing else.
 
+The server check and local check are different network paths. Local checks return the complete
+diagnostic report (`summary`, `events`, `check_id`), or `report: None` when a draft cannot be parsed.
+The report may contain connection details: save or share it only deliberately.
+
 ## The `Proxy` object
 
 `id`, `name`, `protocol`, `host`, `port`, `username`, `password`, `kind`, `country`, `notes`, `last_check`,
-`profiles_count`, `created_at`, `updated_at`, and:
+`profiles_count`, `has_rotate_url`, `usage_30d_bytes`, `created_at`, `updated_at`, and:
 
 - `alive` — the last check's verdict, `None` if it was never checked;
 - `url()` — `socks5://user:pass@host:port` with the login escaped, for httpx, requests or Playwright;

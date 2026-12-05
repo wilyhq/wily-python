@@ -20,6 +20,18 @@ def test_health_and_auth_over_this_os_door(wily: Wily) -> None:
     assert wily.app.auth_status().signed_in
     assert wily.app.whoami().email == 'someone@example.com'
     assert wily.app.openapi()['openapi'] == '3.1.0'
+    assert wily.app.workspace()['name'] == 'Synthetic'
+    assert wily.app.core_changelog('wily-test') == ['Synthetic release']
+    assert wily.app.cores()['cores'] == []
+    assert wily.app.settings()['settings'] == {}
+    assert wily.app.devices()['devices'] == []
+    assert wily.app.set_setting('theme', 'light')['settings'] == {}
+    assert wily.app.set_setting('theme', None)['settings'] == {}
+    assert wily.app.refresh_cores()['cores'] == []
+    assert wily.app.core_status('synthetic')['core']['id'] == 'synthetic'
+    assert wily.app.launch_core('synthetic')['core']['id'] == 'synthetic'
+    assert wily.app.check_update()['status'] == 'up_to_date'
+    assert wily.app.rename_device('synthetic', 'Test')['device']['id'] == 'synthetic'
 
 
 def test_door_matches_the_os(wily: Wily) -> None:

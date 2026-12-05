@@ -54,27 +54,59 @@ class FakeApp:
             for m, p, h in [
                 ('GET', '/v1/health', self.health),
                 ('GET', '/openapi.json', self.openapi),
+                ('GET', '/v1/workspace', self.workspace),
+                ('GET', '/v1/cores', self.cores),
+                ('POST', '/v1/cores/refresh', self.cores),
+                ('GET', '/v1/cores/(?P<id>[^/]+)', self.core_status),
+                ('POST', '/v1/cores/(?P<id>[^/]+)/launch', self.core_status),
+                ('GET', '/v1/cores/(?P<id>[^/]+)/changelog', self.core_changelog),
+                ('GET', '/v1/update/check', self.update_check),
+                ('POST', '/v1/update/apply', self.update_check),
+                ('GET', '/v1/settings', self.settings),
+                ('PUT', '/v1/settings/(?P<id>[^/]+)', self.setting_set),
+                ('DELETE', '/v1/settings/(?P<id>[^/]+)', self.setting_set),
+                ('POST', '/v1/settings/sync', self.settings),
+                ('GET', '/v1/devices', self.devices),
+                ('PATCH', '/v1/devices/(?P<id>[^/]+)', self.device_change),
+                ('DELETE', '/v1/devices/(?P<id>[^/]+)', self.device_change),
                 ('GET', '/v1/auth/status', self.auth_status),
                 ('GET', '/v1/auth/whoami', self.whoami),
                 ('GET', '/v1/proxies', self.proxies_list),
                 ('POST', '/v1/proxies', self.proxies_create),
                 ('POST', '/v1/proxies/check', self.proxies_check_draft),
+                ('POST', '/v1/proxies/check-local', self.proxies_check_local),
                 ('POST', '/v1/proxies/import', self.proxies_import),
                 ('GET', '/v1/proxies/(?P<id>[^/]+)', self.proxies_get),
                 ('PATCH', '/v1/proxies/(?P<id>[^/]+)', self.proxies_update),
                 ('DELETE', '/v1/proxies/(?P<id>[^/]+)', self.proxies_delete),
                 ('POST', '/v1/proxies/(?P<id>[^/]+)/check', self.proxies_check),
+                ('POST', '/v1/proxies/(?P<id>[^/]+)/check-local', self.proxies_check_local),
                 ('GET', '/v1/profiles', self.profiles_list),
                 ('POST', '/v1/profiles', self.profiles_create),
+                ('GET', '/v1/profile-defaults', self.profile_defaults),
+                ('PUT', '/v1/profile-defaults', self.profile_defaults),
+                ('POST', '/v1/profiles/batch', self.profiles_batch),
+                ('POST', '/v1/profiles/import', self.profiles_import),
+                ('POST', '/v1/profiles/bulk', self.profiles_bulk),
                 ('GET', '/v1/profiles/(?P<id>[^/]+)', self.profiles_get),
                 ('PATCH', '/v1/profiles/(?P<id>[^/]+)', self.profiles_update),
                 ('DELETE', '/v1/profiles/(?P<id>[^/]+)', self.profiles_delete),
                 ('POST', '/v1/profiles/(?P<id>[^/]+)/restore', self.profiles_restore),
                 ('POST', '/v1/profiles/(?P<id>[^/]+)/clone', self.profiles_clone),
                 ('POST', '/v1/profiles/(?P<id>[^/]+)/launch', self.profiles_launch),
+                ('POST', '/v1/profiles/(?P<id>[^/]+)/stop', self.profiles_stop),
                 ('GET', '/v1/profiles/(?P<id>[^/]+)/proxy', self.profiles_proxy),
+                ('GET', '/v1/profiles/(?P<id>[^/]+)/cookies', self.profiles_state),
+                ('DELETE', '/v1/profiles/(?P<id>[^/]+)/cookies', self.profiles_state),
+                ('GET', '/v1/profiles/(?P<id>[^/]+)/cookies/export', self.profiles_state),
+                ('POST', '/v1/profiles/(?P<id>[^/]+)/cookies/import', self.profiles_state),
+                ('POST', '/v1/profiles/(?P<id>[^/]+)/cookies/delete', self.profiles_state),
+                ('GET', '/v1/profiles/(?P<id>[^/]+)/snapshots', self.profiles_state),
+                ('POST', '/v1/profiles/(?P<id>[^/]+)/snapshots/[^/]+/restore', self.profiles_state),
+                ('GET', '/v1/profiles/(?P<id>[^/]+)/state-access', self.profiles_state),
                 ('GET', '/v1/profile-folders', self.folders_list),
                 ('POST', '/v1/profile-folders', self.folders_create),
+                ('PATCH', '/v1/profile-folders/(?P<id>[^/]+)', self.folders_rename),
             ]
         ]
 
@@ -174,6 +206,9 @@ class FakeApp:
     def proxies_check_draft(self, **_: Any) -> Answer:
         return 200, {'check': self._check()}
 
+    def proxies_check_local(self, **_: Any) -> Answer:
+        return 200, {'report': {'check_id': 'synthetic', 'summary': {'origin': 'desktop'}, 'events': []}}
+
     def proxies_import(self, payload: dict[str, Any], **_: Any) -> Answer:
         lines = [x for x in payload['text'].splitlines() if x.strip()]
         return 200, {'parsed': len(lines), 'created': 0 if payload.get('dry_run', True) else len(lines)}
@@ -194,6 +229,7 @@ class FakeApp:
             'geo_from_proxy': True,
             'timezone': body.get('timezone'),
             'locale': body.get('locale'),
+            'languages': body.get('languages'),
             'webrtc': body.get('webrtc') or 'proxy',
             'start_url': body.get('start_url'),
             'bookmarks': body.get('bookmarks') or [],
@@ -305,6 +341,56 @@ class FakeApp:
         f = {'id': str(uuid.uuid4()), 'name': payload['name']}
         self.folders[f['id']] = f
         return 200, {'folder': f}
+
+    def folders_rename(self, id: str, payload: dict[str, Any], **_: Any) -> Answer:  # noqa: A002 — route variable
+        self.folders[id]['name'] = payload['name']
+        return 200, {'folder': self.folders[id]}
+
+    def profiles_state(self, **_: Any) -> Answer:
+        return 200, {'cookies': [], 'snapshots': [{'id': 'synthetic-snapshot'}], 'access': [], 'removed': 1}
+
+    def profiles_import(self, **_: Any) -> Answer:
+        return 200, {'created': 0, 'rows': []}
+
+    def profiles_bulk(self, payload: dict[str, Any], **_: Any) -> Answer:
+        return 200, {'changed': len(payload['ids'])}
+
+    def profiles_batch(self, **_: Any) -> Answer:
+        return 200, {'profiles': []}
+
+    def profile_defaults(self, **_: Any) -> Answer:
+        return 200, {'defaults': {'name_template': 'synthetic {n}'}}
+
+    def profiles_stop(self, id: str, **_: Any) -> Answer:  # noqa: A002 — route variable
+        self.profiles[id]['state'] = 'stopped'
+        return 200, {'profile': self.profiles[id]}
+
+    def workspace(self, **_: Any) -> Answer:
+        return 200, {'workspace': {'name': 'Synthetic', 'usage': {'profiles': {'used': 0, 'limit': 3}}}}
+
+    def core_changelog(self, **_: Any) -> Answer:
+        return 200, {'entries': ['Synthetic release']}
+
+    def cores(self, **_: Any) -> Answer:
+        return 200, {'cores': []}
+
+    def core_status(self, **_: Any) -> Answer:
+        return 200, {'core': {'id': 'synthetic'}}
+
+    def update_check(self, **_: Any) -> Answer:
+        return 200, {'status': 'up_to_date'}
+
+    def settings(self, **_: Any) -> Answer:
+        return 200, {'settings': {}}
+
+    def setting_set(self, **_: Any) -> Answer:
+        return 200, {'settings': {}}
+
+    def devices(self, **_: Any) -> Answer:
+        return 200, {'devices': []}
+
+    def device_change(self, **_: Any) -> Answer:
+        return 200, {'device': {'id': 'synthetic'}}
 
 
 # --- a browser's DevTools socket -------------------------------------------------------------

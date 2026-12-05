@@ -51,6 +51,16 @@ def test_only_set_fields_are_sent(wily: Wily, fake: FakeApp) -> None:
     assert body == {'notes': 'n'}
 
 
+def test_local_diagnostic_is_distinct_from_server_check(wily: Wily, fake: FakeApp) -> None:
+    draft = ProxyDraft(name='synthetic', protocol=ProxyProtocol.HTTP, host='example.com', port=8080)
+    assert wily.proxies.check_draft_local(draft)['report']['summary']['origin'] == 'desktop'
+    assert fake.requests[-1][1] == '/v1/proxies/check-local'
+    proxy = wily.proxies.create(draft)
+    assert wily.proxies.check_local(proxy.id)['report']['check_id'] == 'synthetic'
+    assert fake.requests[-1][1] == f'/v1/proxies/{proxy.id}/check-local'
+    assert proxy.has_rotate_url is False
+
+
 @pytest.mark.parametrize(
     'bad',
     [

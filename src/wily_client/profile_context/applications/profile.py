@@ -61,8 +61,21 @@ class ProfileApplication:
     def restore(self, profile_id: str) -> Profile:
         return self._gateway.restore(profile_id)
 
-    def clone(self, profile_id: str) -> Profile:
-        return self._gateway.clone(profile_id)
+    def clone(self, profile_id: str, *, cookies: bool = False) -> Profile:
+        return self._gateway.clone(profile_id, cookies)
+
+    def batch(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._gateway.batch(body)
+
+    def defaults(self) -> dict[str, Any]:
+        return self._gateway.defaults()
+
+    def set_defaults(self, **fields: Any) -> dict[str, Any]:
+        return self._gateway.set_defaults(fields)
+
+    def stop_by_id(self, profile_id: str) -> dict[str, Any]:
+        """Ask the app to stop this local run even when CDP is unavailable."""
+        return self._gateway.stop_by_id(profile_id)
 
     def launch(self, profile_id: str) -> Launch:
         """Starts the profile's browser here, through its proxy. Needs an installed core and a sign-in."""
@@ -144,3 +157,38 @@ class ProfileApplication:
 
     def delete_folder(self, folder_id: str) -> None:
         self._gateway.delete_folder(folder_id)
+
+    def rename_folder(self, folder_id: str, name: str) -> Folder:
+        return self._gateway.rename_folder(folder_id, name)
+
+    def cookies(self, profile_id: str, *, values: bool = False) -> dict[str, Any]:
+        return self._gateway.cookies(profile_id, values)
+
+    def import_cookies(
+        self, profile_id: str, cookies: builtins.list[dict[str, Any]], *, replace: bool = False
+    ) -> dict[str, Any]:
+        return self._gateway.import_cookies(profile_id, cookies, replace)
+
+    def delete_cookies(self, profile_id: str, cookies: builtins.list[dict[str, Any]]) -> dict[str, Any]:
+        return self._gateway.delete_cookies(profile_id, cookies)
+
+    def clear_cookies(self, profile_id: str) -> dict[str, Any]:
+        return self._gateway.clear_cookies(profile_id)
+
+    def export_cookies(self, profile_id: str) -> dict[str, Any]:
+        return self._gateway.export_cookies(profile_id)
+
+    def snapshots(self, profile_id: str) -> dict[str, Any]:
+        return self._gateway.snapshots(profile_id)
+
+    def restore_snapshot(self, profile_id: str, snapshot_id: str) -> dict[str, Any]:
+        return self._gateway.restore_snapshot(profile_id, snapshot_id)
+
+    def state_access(self, profile_id: str, *, page: int = 1, limit: int = 20) -> dict[str, Any]:
+        return self._gateway.state_access(profile_id, page, limit)
+
+    def import_text(self, text: str, *, dry_run: bool = True) -> dict[str, Any]:
+        return self._gateway.import_text(text, dry_run)
+
+    def bulk(self, action: str, ids: builtins.list[str], **fields: Any) -> dict[str, Any]:
+        return self._gateway.bulk(action, ids, **fields)
