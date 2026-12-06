@@ -30,6 +30,7 @@ class ProxySurveyRequest(DataTransferObject):
     credential_template: SurveyCredentials | None = Field(default=None, repr=False)
     method: Literal['fixed', 'session_id', 'provider_url'] = 'session_id'
     sample_count: Annotated[int, Field(ge=1, le=10000)] = 100
+    concurrency: Annotated[int, Field(ge=1, le=32)] = 1
     confirmed: bool = False
     request_id: UUID | None = None
 
@@ -39,6 +40,8 @@ class ProxySurveyRequest(DataTransferObject):
             raise ValueError('Provide exactly one of proxy_id and draft')
         if self.method == 'provider_url' and (self.proxy_id is None or not self.confirmed):
             raise ValueError('Provider URL requires a saved proxy and confirmed=True')
+        if self.method == 'provider_url' and self.concurrency != 1:
+            raise ValueError('Provider URL requires concurrency=1')
         return self
 
 

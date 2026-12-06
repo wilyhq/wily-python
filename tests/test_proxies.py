@@ -55,10 +55,13 @@ def test_only_set_fields_are_sent(wily: Wily, fake: FakeApp) -> None:
 def test_survey_operations_use_local_run_routes_and_do_not_mutate_saved_proxies(wily: Wily, fake: FakeApp) -> None:
     from wily_client import ProxySurveyRequest
 
-    request = ProxySurveyRequest(proxy_id=UUID('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), method='fixed', sample_count=1100)
+    request = ProxySurveyRequest(
+        proxy_id=UUID('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), method='fixed', sample_count=1100, concurrency=3
+    )
     assert wily.proxies.survey_start(request)['survey']['run_id'] == 'synthetic-survey'
     assert fake.requests[-1][1] == '/v1/proxies/surveys'
     assert fake.requests[-1][3]['sample_count'] == 1100
+    assert fake.requests[-1][3]['concurrency'] == 3
     wily.proxies.surveys()
     assert fake.requests[-1][:2] == ('GET', '/v1/proxies/surveys')
     wily.proxies.survey_get('synthetic-survey')
@@ -70,6 +73,11 @@ def test_survey_operations_use_local_run_routes_and_do_not_mutate_saved_proxies(
     before = len(fake.requests)
     with pytest.raises(ValidationError):
         wily.proxies.survey_start(proxy_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', method='provider_url')
+    assert len(fake.requests) == before
+    with pytest.raises(ValidationError):
+        wily.proxies.survey_start(
+            proxy_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', method='provider_url', confirmed=True, concurrency=2
+        )
     assert len(fake.requests) == before
 
 

@@ -2,6 +2,11 @@
 
 ## Exit OS surveys
 
+`concurrency=1` sets the probe pool size (1–32). Increase it for faster sampling;
+each slot opens a fresh connection per probe and waits one second before its next probe.
+Provider URL requires `concurrency=1`. Reports retain this setting; N remains the total
+attempt budget, not N per slot. Cancellation stops pool refills and retains partial counts.
+
 `survey_start(ProxySurveyRequest(...))` starts bounded sampling through the proxy from
 the running app. Approve provider traffic first. Supply exactly one `proxy_id` or `draft`,
 `method='fixed'|'session_id'|'provider_url'`, and `sample_count` (default 100, 1–10,000).
