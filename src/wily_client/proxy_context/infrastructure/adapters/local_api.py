@@ -22,6 +22,21 @@ class ProxyLocalApiAdapter:
     def __init__(self, api: LocalApi) -> None:
         self._api = api
 
+    def survey_start(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._api.call('POST', '/v1/proxies/surveys', json=body)
+
+    def surveys(self) -> dict[str, Any]:
+        return self._api.call('GET', '/v1/proxies/surveys')
+
+    def survey_get(self, run_id: str) -> dict[str, Any]:
+        return self._api.call('GET', _path('surveys', f'/{quote(run_id, safe="")}'))
+
+    def survey_cancel(self, run_id: str) -> dict[str, Any]:
+        return self._api.call('POST', _path('surveys', f'/{quote(run_id, safe="")}/cancel'))
+
+    def survey_export(self, run_id: str, export_format: str) -> dict[str, Any]:
+        return self._api.call('GET', _path('surveys', f'/{quote(run_id, safe="")}/export/{quote(export_format, safe="")}'))
+
     def list(self) -> builtins.list[Proxy]:
         return [Proxy.model_validate(p) for p in self._api.call('GET', '/v1/proxies').get('proxies', [])]
 

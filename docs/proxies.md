@@ -1,5 +1,21 @@
 # Proxies — `wily.proxies`
 
+## Exit OS surveys
+
+`survey_start(ProxySurveyRequest(...))` starts bounded sampling through the proxy from
+the running app. Approve provider traffic first. Supply exactly one `proxy_id` or `draft`,
+`method='fixed'|'session_id'|'provider_url'`, and `sample_count` (default 100, 1–10,000).
+Session mode needs exactly one explicit `{session}` marker. Provider URL requires a saved
+isolated proxy, one closed associated profile and `confirmed=True`. Reuse `request_id`
+when retrying a launch; never blindly repeat a provider operation with an unknown outcome.
+
+`surveys()`, `survey_get(run_id)`, `survey_cancel(run_id)` and
+`survey_export(run_id, 'json'|'csv')` return the app's JSON envelopes. The last ten reports
+are local. Cancellation keeps a partial result. Reports contain no credentials or IPs.
+Percentages use responses including Unknown, excluding connection failures. Linux/Android
+and Apple stay ambiguous; an IP is not a physical device and may expose a gateway signature.
+Saved proxy settings and profile OS are not changed.
+
 Proxies belong to the account's workspace: the app keeps them on api.wily.bot, so a proxy made here shows in the app,
 in the web console and on every device signed in to the same account.
 

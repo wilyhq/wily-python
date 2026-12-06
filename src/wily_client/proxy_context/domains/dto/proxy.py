@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, HttpUrl, StringConstraints
+from pydantic import Field, HttpUrl, StringConstraints, model_validator
 
 from wily_client.common.domains.model import DataTransferObject
 from wily_client.proxy_context.domains.constants.proxy import ProxyKind, ProxyProtocol
@@ -15,6 +15,31 @@ Host = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Port = Annotated[int, Field(ge=1, le=65535)]
 Country = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r'^[A-Za-z]{2}$')]
 Secret = Annotated[str, StringConstraints(max_length=1000)]
+
+
+class SurveyCredentials(DataTransferObject):
+    username: Secret = Field(repr=False)
+    password: Secret = Field(repr=False)
+
+
+class ProxySurveyRequest(DataTransferObject):
+    """Bounded paid traffic. Provider URL requires an explicitly confirmed saved isolated proxy."""
+
+    proxy_id: UUID | None = None
+    draft: ProxyDraft | None = Field(default=None, repr=False)
+    credential_template: SurveyCredentials | None = Field(default=None, repr=False)
+    method: Literal['fixed', 'session_id', 'provider_url'] = 'session_id'
+    sample_count: Annotated[int, Field(ge=1, le=10000)] = 100
+    confirmed: bool = False
+    request_id: UUID | None = None
+
+    @model_validator(mode='after')
+    def valid_source(self) -> ProxySurveyRequest:
+        if (self.proxy_id is None) == (self.draft is None):
+            raise ValueError('Provide exactly one of proxy_id and draft')
+        if self.method == 'provider_url' and (self.proxy_id is None or not self.confirmed):
+            raise ValueError('Provider URL requires a saved proxy and confirmed=True')
+        return self
 
 
 class SessionControl(DataTransferObject):

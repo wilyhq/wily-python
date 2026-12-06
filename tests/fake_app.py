@@ -72,6 +72,11 @@ class FakeApp:
                 ('GET', '/v1/auth/status', self.auth_status),
                 ('GET', '/v1/auth/whoami', self.whoami),
                 ('GET', '/v1/proxies', self.proxies_list),
+                ('POST', '/v1/proxies/surveys', self.proxy_survey),
+                ('GET', '/v1/proxies/surveys', self.proxy_survey),
+                ('GET', '/v1/proxies/surveys/[^/]+', self.proxy_survey),
+                ('POST', '/v1/proxies/surveys/[^/]+/cancel', self.proxy_survey),
+                ('GET', '/v1/proxies/surveys/[^/]+/export/[^/]+', self.proxy_survey),
                 ('POST', '/v1/proxies', self.proxies_create),
                 ('POST', '/v1/proxies/check', self.proxies_check_draft),
                 ('POST', '/v1/proxies/check-local', self.proxies_check_local),
@@ -134,6 +139,9 @@ class FakeApp:
 
     def health(self, **_: Any) -> Answer:
         return 200, {'app': 'wily', 'version': '0.1.7', 'pid': 4242}
+
+    def proxy_survey(self, **_: Any) -> Answer:
+        return 200, {'survey': {'run_id': 'synthetic-survey', 'state': 'running'}}
 
     def profile_network(self, action: str = 'status', payload: Any = None, **_: Any) -> Answer:
         if action == 'prepare':

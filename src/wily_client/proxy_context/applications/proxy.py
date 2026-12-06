@@ -3,7 +3,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from wily_client.common.domains.errors import NotFoundError
-from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport, ProxySessionRequest
+from wily_client.proxy_context.domains.dto.proxy import (
+    ProxyChanges,
+    ProxyDraft,
+    ProxyImport,
+    ProxySessionRequest,
+    ProxySurveyRequest,
+)
 
 if TYPE_CHECKING:
     import builtins
@@ -22,6 +28,22 @@ class ProxyApplication:
 
     def __init__(self, gateway: ProxyGateway) -> None:
         self._gateway = gateway
+
+    def survey_start(self, request: ProxySurveyRequest | None = None, **fields: Any) -> dict[str, Any]:
+        """Start only after approving provider traffic; retain request_id when retrying a launch."""
+        return self._gateway.survey_start((request or ProxySurveyRequest(**fields)).to_body())
+
+    def surveys(self) -> dict[str, Any]:
+        return self._gateway.surveys()
+
+    def survey_get(self, run_id: str) -> dict[str, Any]:
+        return self._gateway.survey_get(run_id)
+
+    def survey_cancel(self, run_id: str) -> dict[str, Any]:
+        return self._gateway.survey_cancel(run_id)
+
+    def survey_export(self, run_id: str, export_format: str = 'json') -> dict[str, Any]:
+        return self._gateway.survey_export(run_id, export_format)
 
     def list(self) -> builtins.list[Proxy]:
         return self._gateway.list()
