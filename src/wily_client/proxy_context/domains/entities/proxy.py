@@ -27,6 +27,7 @@ class Proxy(Entity):
     kind: ProxyKind = ProxyKind.UNKNOWN
     country: str | None = None
     has_rotate_url: bool = False
+    session_control: dict[str, object] = Field(default_factory=dict)
     usage_30d_bytes: int | None = None
     notes: str = ''
     last_check: ProxyCheck | None = None

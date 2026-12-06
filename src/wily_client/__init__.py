@@ -19,11 +19,11 @@ from wily_client.common.domains.errors import (
     WilyError,
 )
 from wily_client.profile_context.domains.constants.profile import ProfileOs, WebrtcMode
-from wily_client.profile_context.domains.dto.profile import ProfileChanges, ProfileDraft, ProfileFilter
+from wily_client.profile_context.domains.dto.profile import NetworkPolicy, ProfileChanges, ProfileDraft, ProfileFilter
 from wily_client.profile_context.domains.entities.profile import Folder, Profile
 from wily_client.profile_context.domains.value_objects.profile import Bookmark, DevTools, Launch, ProfileProxy, RunningBrowser
 from wily_client.proxy_context.domains.constants.proxy import ProxyKind, ProxyProtocol
-from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft
+from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxySessionRequest, SessionControl
 from wily_client.proxy_context.domains.entities.proxy import Proxy
 from wily_client.proxy_context.domains.value_objects.proxy_check import ProxyCheck
 
@@ -44,6 +44,7 @@ __all__ = [
     'Launch',
     'LeaseRequiredError',
     'NetworkError',
+    'NetworkPolicy',
     'NotFoundError',
     'Profile',
     'ProfileChanges',
@@ -56,6 +57,8 @@ __all__ = [
     'ProxyDraft',
     'ProxyKind',
     'ProxyProtocol',
+    'ProxySessionRequest',
+    'SessionControl',
     'ProfileProxy',
     'RunningBrowser',
     'UnavailableError',

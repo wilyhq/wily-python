@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 if TYPE_CHECKING:
     import builtins
 
-    from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport
+    from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport, ProxySessionRequest
     from wily_client.proxy_context.domains.entities.proxy import Proxy
     from wily_client.proxy_context.domains.value_objects.proxy_check import ProxyCheck
 
@@ -21,3 +21,4 @@ class ProxyGateway(Protocol):
     def check_local(self, proxy_id: str) -> dict[str, Any]: ...
     def check_draft_local(self, draft: ProxyDraft) -> dict[str, Any]: ...
     def import_text(self, request: ProxyImport) -> dict[str, Any]: ...
+    def session(self, proxy_id: str, request: ProxySessionRequest) -> dict[str, Any]: ...

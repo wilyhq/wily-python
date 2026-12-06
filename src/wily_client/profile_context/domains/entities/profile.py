@@ -20,6 +20,7 @@ class Profile(Entity):
     core: str = ''
     local: bool = False
     proxy: ProxyRef | None = None
+    network_policy: dict[str, object] = Field(default_factory=dict)
     geo_from_proxy: bool = True
     timezone: str | None = None
     locale: str | None = None

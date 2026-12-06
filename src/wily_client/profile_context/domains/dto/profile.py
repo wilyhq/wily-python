@@ -6,7 +6,7 @@ the field named, instead of a round trip later; the app still checks them itself
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, HttpUrl, StringConstraints, field_validator
 
@@ -44,7 +44,15 @@ Timezone = Annotated[str, StringConstraints(pattern=r'^[A-Za-z_]+(/[A-Za-z0-9_+-
 Locale = Annotated[str, StringConstraints(pattern=r'^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$')]
 
 
+class NetworkPolicy(DataTransferObject):
+    os_matching: Literal['match_required', 'rotate_for_match', 'warn', 'skip'] = 'warn'
+    recovery: Literal['ask', 'new_session', 'keep'] = 'ask'
+    max_candidates: Annotated[int, Field(ge=1, le=50)] = 10
+    deadline_seconds: Annotated[int, Field(ge=10, le=300)] = 120
+
+
 class _ProfileFields(DataTransferObject):
+    network_policy: NetworkPolicy | None = None
     folder_id: Uuid | None = None
     tags: list[Tag] | None = None
     notes: str | None = None

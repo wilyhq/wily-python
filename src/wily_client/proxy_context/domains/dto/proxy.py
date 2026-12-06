@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import Field, HttpUrl, StringConstraints
 
@@ -14,6 +15,19 @@ Host = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Port = Annotated[int, Field(ge=1, le=65535)]
 Country = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r'^[A-Za-z]{2}$')]
 Secret = Annotated[str, StringConstraints(max_length=1000)]
+
+
+class SessionControl(DataTransferObject):
+    method: Literal['none', 'session_id', 'provider_url'] = 'none'
+    scope: Literal['profile', 'shared', 'unknown'] = 'unknown'
+    cooldown_seconds: Annotated[int, Field(ge=5, le=3600)] = 30
+
+
+class ProxySessionRequest(DataTransferObject):
+    action: Literal['reserve', 'accept', 'cancel', 'rotate', 'rotate-shared']
+    profile_id: UUID
+    operation_id: UUID
+    confirmed: bool = False
 
 
 class ProxyDraft(DataTransferObject):
@@ -32,6 +46,7 @@ class ProxyDraft(DataTransferObject):
     country: Country | None = None
     rotate_url: HttpUrl | None = None
     notes: str | None = None
+    session_control: SessionControl | None = None
 
 
 class ProxyChanges(DataTransferObject):
@@ -47,6 +62,7 @@ class ProxyChanges(DataTransferObject):
     country: Country | None = None
     rotate_url: HttpUrl | None = None
     notes: str | None = None
+    session_control: SessionControl | None = None
 
 
 class ProxyImport(DataTransferObject):

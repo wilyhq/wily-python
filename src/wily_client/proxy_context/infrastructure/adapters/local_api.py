@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
+from wily_client.common.infrastructure.local_api import LONG_TIMEOUT
 from wily_client.proxy_context.domains.entities.proxy import Proxy
 from wily_client.proxy_context.domains.value_objects.proxy_check import ProxyCheck
 
@@ -10,7 +11,7 @@ if TYPE_CHECKING:
     import builtins
 
     from wily_client.common.infrastructure.local_api import LocalApi
-    from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport
+    from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport, ProxySessionRequest
 
 
 def _path(proxy_id: str, tail: str = '') -> str:
@@ -50,3 +51,8 @@ class ProxyLocalApiAdapter:
 
     def import_text(self, request: ProxyImport) -> dict[str, Any]:
         return self._api.call('POST', '/v1/proxies/import', json=request.to_body())
+
+    def session(self, proxy_id: str, request: ProxySessionRequest) -> dict[str, Any]:
+        body = request.to_body()
+        action = body.pop('action')
+        return self._api.call('POST', _path(proxy_id, f'/sessions/{action}'), json=body, timeout=LONG_TIMEOUT)

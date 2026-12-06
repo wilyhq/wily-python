@@ -87,6 +87,20 @@ class ProfileApplication:
         direct connection gets the browser's exit. The server journals each read of the login."""
         return self._gateway.proxy(profile_id)
 
+    def prepare_network(self, profile_id: str, *, confirmed: bool = False, force: bool = False) -> dict[str, Any]:
+        """Check a closed profile's exit. Confirm only after the person approves a possible IP change.
+
+        `force=True` requests a new session even when healthy. A provider URL may affect a shared exit.
+        """
+        return self._gateway.prepare_network(profile_id, confirmed, force)
+
+    def network_status(self, profile_id: str) -> dict[str, Any]:
+        return self._gateway.network_status(profile_id)
+
+    def cancel_network(self, profile_id: str) -> dict[str, Any]:
+        """Stop preparation; an already sent provider control request may still finish."""
+        return self._gateway.cancel_network(profile_id)
+
     def devtools(self, launch: Launch, timeout: float = 30.0, interval: float = 0.2) -> DevTools:
         """The CDP endpoint of a launched browser, once it has written it — for Playwright or Puppeteer."""
         deadline = time.monotonic() + timeout

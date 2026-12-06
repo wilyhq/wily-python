@@ -13,6 +13,8 @@ account; launching one starts a real browser on **this** machine.
 | `clone(id, cookies=False)` | a copy; `cookies=True` carries saved state |
 | `batch(body)` / `defaults()` / `set_defaults(**fields)` | bulk creation and new-profile defaults |
 | `stop_by_id(id)` | ask the app to stop a local run (without CDP) |
+| `prepare_network(id, confirmed=False, force=False)` | check the closed profile's exit and select a candidate under its network policy |
+| `network_status(id)` / `cancel_network(id)` | inspect or cancel preparation on this device |
 | `launch(id)` | start its browser here → `Launch` |
 | `devtools(launch)` | wait for the browser's CDP endpoint → `DevTools` |
 | `stop(launch)` | close the browser and wait until the app has stopped the profile |

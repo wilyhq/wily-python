@@ -81,6 +81,11 @@ class FakeApp:
                 ('DELETE', '/v1/proxies/(?P<id>[^/]+)', self.proxies_delete),
                 ('POST', '/v1/proxies/(?P<id>[^/]+)/check', self.proxies_check),
                 ('POST', '/v1/proxies/(?P<id>[^/]+)/check-local', self.proxies_check_local),
+                (
+                    'POST',
+                    '/v1/proxies/(?P<id>[^/]+)/sessions/(?P<action>reserve|accept|cancel|rotate|rotate-shared)',
+                    self.proxy_session,
+                ),
                 ('GET', '/v1/profiles', self.profiles_list),
                 ('POST', '/v1/profiles', self.profiles_create),
                 ('GET', '/v1/profile-defaults', self.profile_defaults),
@@ -96,6 +101,8 @@ class FakeApp:
                 ('POST', '/v1/profiles/(?P<id>[^/]+)/launch', self.profiles_launch),
                 ('POST', '/v1/profiles/(?P<id>[^/]+)/stop', self.profiles_stop),
                 ('GET', '/v1/profiles/(?P<id>[^/]+)/proxy', self.profiles_proxy),
+                ('GET', '/v1/profiles/(?P<id>[^/]+)/network', self.profile_network),
+                ('POST', '/v1/profiles/(?P<id>[^/]+)/network/(?P<action>prepare|cancel)', self.profile_network),
                 ('GET', '/v1/profiles/(?P<id>[^/]+)/cookies', self.profiles_state),
                 ('DELETE', '/v1/profiles/(?P<id>[^/]+)/cookies', self.profiles_state),
                 ('GET', '/v1/profiles/(?P<id>[^/]+)/cookies/export', self.profiles_state),
@@ -128,6 +135,16 @@ class FakeApp:
     def health(self, **_: Any) -> Answer:
         return 200, {'app': 'wily', 'version': '0.1.7', 'pid': 4242}
 
+    def profile_network(self, action: str = 'status', payload: Any = None, **_: Any) -> Answer:
+        if action == 'prepare':
+            return 200, {'warnings': [], 'changed': bool((payload or {}).get('force'))}
+        return 200, {'state': 'cancelling' if action == 'cancel' else 'idle'}
+
+    def proxy_session(self, action: str, payload: Any, **_: Any) -> Answer:
+        return 200, {
+            'session': {'reservation_id': payload['operation_id'], 'profile_id': payload['profile_id'], 'state': action}
+        }
+
     def openapi(self, **_: Any) -> Answer:
         return 200, {'openapi': '3.1.0', 'info': {'title': 'wily local API', 'version': '0.1.7'}, 'paths': {}}
 
@@ -154,6 +171,7 @@ class FakeApp:
             'kind': body.get('kind') or 'unknown',
             'country': body.get('country'),
             'has_rotate_url': bool(body.get('rotate_url')),
+            'session_control': body.get('session_control') or {},
             'notes': body.get('notes') or '',
             'last_check': None,
             'profiles_count': 0,
@@ -227,6 +245,7 @@ class FakeApp:
             'core': body.get('core') or 'chromium-stable',
             'proxy': {k: proxy[k] for k in ('id', 'name', 'protocol', 'country')} if proxy else None,
             'geo_from_proxy': True,
+            'network_policy': body.get('network_policy') or {},
             'timezone': body.get('timezone'),
             'locale': body.get('locale'),
             'languages': body.get('languages'),

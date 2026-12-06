@@ -14,6 +14,21 @@ in the web console and on every device signed in to the same account.
 | `check_draft(draft)` | the same before saving |
 | `check_local(id)` / `check_draft_local(draft)` | probe from this machine, return `{'report': journal}` |
 | `import_text(text, dry_run=True)` | a pasted list, one per line; dry run by default |
+| `session(id, request)` / `session(id, **fields)` | low-level reserve/accept/cancel/rotate lifecycle; prefer profile preparation |
+
+`SessionControl` configures `method` (`none`, `session_id`, `provider_url`), URL
+`scope` (`profile`, `shared`, `unknown`), and `cooldown_seconds`. Credential templates
+use the explicit `{session}` marker. `NetworkPolicy` belongs to the profile, not
+the proxy: OS matching and connection recovery are independent.
+
+`profiles.prepare_network(id)` checks a closed profile without starting its browser.
+`force=True` requests a new session and requires `confirmed=True`; set confirmation
+only after the person approves a possible IP change. A provider URL may affect
+other clients outside Wily. Shared/unknown URLs never rotate automatically.
+`profiles.cancel_network(id)` stops further preparation, but a provider request
+already sent may finish. Never automatically replay pending/unknown control requests.
+For low-level operations, reuse `operation_id` for the same operation's retries and
+never log returned session IDs or credentials.
 
 ```python
 from wily_client import ProxyDraft, ProxyProtocol, Wily

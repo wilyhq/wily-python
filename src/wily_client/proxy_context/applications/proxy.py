@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from wily_client.common.domains.errors import NotFoundError
-from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport
+from wily_client.proxy_context.domains.dto.proxy import ProxyChanges, ProxyDraft, ProxyImport, ProxySessionRequest
 
 if TYPE_CHECKING:
     import builtins
@@ -56,6 +56,13 @@ class ProxyApplication:
     def check_local(self, proxy_id: str) -> dict[str, Any]:
         """Probe from this computer; return the full diagnostic journal as `report`."""
         return self._gateway.check_local(proxy_id)
+
+    def session(self, proxy_id: str, request: ProxySessionRequest | None = None, **fields: Any) -> dict[str, Any]:
+        """Low-level reservation lifecycle. Reuse operation_id on retries; do not log returned session IDs.
+
+        `rotate-shared` needs explicit human approval (`confirmed=True`). Prefer profiles.prepare_network.
+        """
+        return self._gateway.session(proxy_id, request or ProxySessionRequest(**fields))
 
     def check_draft_local(self, draft: ProxyDraft | None = None, **fields: Any) -> dict[str, Any]:
         return self._gateway.check_draft_local(draft or ProxyDraft(**fields))

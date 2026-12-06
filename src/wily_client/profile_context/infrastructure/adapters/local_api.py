@@ -89,6 +89,17 @@ class ProfileLocalApiAdapter:
         fields = {**proxy, 'proxy_id': proxy['id'], 'profile_id': d['profile_id'], 'running': d['running']}
         return ProfileProxy.model_validate(fields)
 
+    def prepare_network(self, profile_id: str, confirmed: bool, force: bool) -> dict[str, Any]:
+        return self._api.call(
+            'POST', _path(profile_id, '/network/prepare'), json={'confirmed': confirmed, 'force': force}, timeout=LONG_TIMEOUT
+        )
+
+    def network_status(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('GET', _path(profile_id, '/network'))
+
+    def cancel_network(self, profile_id: str) -> dict[str, Any]:
+        return self._api.call('POST', _path(profile_id, '/network/cancel'))
+
     def folders(self) -> builtins.list[Folder]:
         return [Folder.model_validate(f) for f in self._api.call('GET', '/v1/profile-folders').get('folders', [])]
 
