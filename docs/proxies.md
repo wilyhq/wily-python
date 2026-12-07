@@ -101,3 +101,14 @@ The report may contain connection details: save or share it only deliberately.
 `repr(proxy)`; do not log `proxy.model_dump()` whole.
 
 Fields the app adds later are ignored rather than refused, so a newer app does not break an older script.
+
+### Local diagnostic timing
+
+`check_local(id)` and `check_draft_local(...)` still return the original dictionary
+with a nullable `report`. For opt-in typed access, use
+`DiagnosticReport.model_validate(result['report'])` after checking it is not `None`.
+The report's optional `timing` uses monotonic microseconds observed on this computer,
+not server timings. Each attempt has its own phases; overlapping intervals must not
+be summed. A null offset/duration means unavailable, not zero. Older journals have
+no timing. Country/city in `summary` belong to this echo result, not configured geo;
+server `ProxyCheck` also exposes nullable `exit_city`.

@@ -6,7 +6,7 @@
 # ///
 """Proxies: create, check, change, list, delete."""
 
-from wily_client import ProxyDraft, ProxyKind, ProxyProtocol, Wily
+from wily_client import DiagnosticReport, ProxyDraft, ProxyKind, ProxyProtocol, Wily
 
 
 def main() -> None:
@@ -26,7 +26,14 @@ def main() -> None:
         check = wily.proxies.check_draft(draft)  # before saving
         print('exit', check.exit_ip, check.exit_country, check.latency_ms, 'ms')
         local = wily.proxies.check_draft_local(draft)
-        print('local check', local['report']['summary'] if local['report'] else 'invalid proxy')
+        if local['report'] is not None:
+            report = DiagnosticReport.model_validate(local['report'])
+            print('local check', report.summary)
+            if report.timing is not None:
+                print('local total', report.timing.total_duration_us, 'us')
+                for attempt in report.timing.attempts:
+                    for phase in attempt.phases:
+                        print(attempt.attempt_id, phase.phase, phase.duration_us, phase.state)
 
         proxy = wily.proxies.create(draft)
         print('journal', wily.proxies.check_local(proxy.id)['report']['check_id'])

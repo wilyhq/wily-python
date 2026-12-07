@@ -33,6 +33,15 @@ from wily_client.proxy_context.domains.dto.proxy import (
 )
 from wily_client.proxy_context.domains.entities.proxy import Proxy
 from wily_client.proxy_context.domains.value_objects.proxy_check import ProxyCheck
+from wily_client.proxy_context.domains.value_objects.proxy_diagnostics import (
+    DiagnosticAttempt,
+    DiagnosticLocation,
+    DiagnosticPart,
+    DiagnosticPhase,
+    DiagnosticReport,
+    DiagnosticSummary,
+    DiagnosticTiming,
+)
 
 __version__ = '0.1.0'
 
@@ -61,6 +70,13 @@ __all__ = [
     'Proxy',
     'ProxyChanges',
     'ProxyCheck',
+    'DiagnosticPhase',
+    'DiagnosticAttempt',
+    'DiagnosticTiming',
+    'DiagnosticLocation',
+    'DiagnosticPart',
+    'DiagnosticSummary',
+    'DiagnosticReport',
     'ProxyDraft',
     'ProxyKind',
     'ProxyProtocol',

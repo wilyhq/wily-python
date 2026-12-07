@@ -11,6 +11,7 @@ class ProxyCheck(ValueObject):
     status: str
     exit_ip: str | None = None
     exit_country: str | None = None
+    exit_city: str | None = None
     latency_ms: int | None = None
     error_code: str | None = None
     checked_at: datetime | None = None
