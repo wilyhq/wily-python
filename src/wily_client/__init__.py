@@ -1,6 +1,7 @@
 """wily-client — drive the wily desktop app from Python: proxies, profiles, launching browsers.
 
-Talks to the app's local API over its Unix socket (macOS, Linux) or named pipe (Windows).
+`Wily` talks to the app's local API over its Unix socket (macOS, Linux) or named pipe (Windows);
+`RemoteBrowsers` starts browsers on the wily server with a workspace key, without the app.
 """
 
 from wily_client.app_context.domains.value_objects.app import AuthStatus, DeviceCode, Health, User
@@ -11,6 +12,7 @@ from wily_client.common.domains.errors import (
     ConflictError,
     DeniedError,
     LeaseRequiredError,
+    LimitError,
     NetworkError,
     NotFoundError,
     UnavailableError,
@@ -42,6 +44,17 @@ from wily_client.proxy_context.domains.value_objects.proxy_diagnostics import (
     DiagnosticSummary,
     DiagnosticTiming,
 )
+from wily_client.remote_browser_context.domains.constants.remote_browser import BrowserStatus, EndReason
+from wily_client.remote_browser_context.domains.dto.remote_browser import BrowserRequest
+from wily_client.remote_browser_context.domains.entities.remote_browser import RemoteBrowser
+from wily_client.remote_browser_context.domains.value_objects.remote_browser import (
+    BrowserPage,
+    BrowsersUsage,
+    Connection,
+    Navigation,
+    Viewport,
+)
+from wily_client.remote_browsers import RemoteBrowsers
 
 __version__ = '0.1.0'
 
@@ -49,6 +62,17 @@ __all__ = [
     'AuthRequiredError',
     'AuthStatus',
     'Bookmark',
+    'BrowserPage',
+    'BrowserRequest',
+    'BrowserStatus',
+    'BrowsersUsage',
+    'Connection',
+    'EndReason',
+    'LimitError',
+    'Navigation',
+    'RemoteBrowser',
+    'RemoteBrowsers',
+    'Viewport',
     'ConflictError',
     'DeniedError',
     'DevTools',

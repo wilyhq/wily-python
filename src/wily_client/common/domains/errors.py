@@ -1,13 +1,16 @@
-"""Errors of the local API, one class per `error.code`.
+"""Errors of the local API and of the wily server, one class per `error.code`.
 
 The desktop app answers an error as `{"error": {"code", "exit_code", "message"}}` — the same contract as
 `wily … --json` (https://wily.bot/docs/agents/). The code says what to do; the class lets a
 script catch exactly the case it can handle.
+
+The wily server (api.wily.bot, used by `RemoteBrowsers`) answers `{"errors": [{"error_code", …}], "details"}`;
+its precise code (`browser_limit`, `browsers_not_enabled`, …) stays in `reason`, its `details` in `details`.
 """
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 
 class WilyError(Exception):
@@ -16,10 +19,20 @@ class WilyError(Exception):
     code: ClassVar[str] = 'failure'
     exit_code: ClassVar[int] = 1
 
-    def __init__(self, message: str, *, status: int | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: int | None = None,
+        reason: str | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.status = status
+        self.reason = reason
+        """The server's own code, finer than the class: `browser_capacity`, `profile_in_use`…; `None` from the app."""
+        self.details: dict[str, Any] = details or {}
 
     def __str__(self) -> str:
         return f'{self.code}: {self.message}'
@@ -88,6 +101,19 @@ class LeaseRequiredError(WilyError):
     exit_code = 10
 
 
+class LimitError(WilyError):
+    """A workspace limit is reached (HTTP 429): `details` says which — `kind`, `used`, `limit`, `hint`.
+
+    `browsers_concurrent` frees up when a browser closes; `browser_rate` within a minute; `browser_minutes`
+    next month or when an administrator raises it.
+    """
+
+    code = 'limit'
+    # Only the wily server raises it, never the app or the CLI, so it takes no exit code of their table (11 and up
+    # are the app's): a script that maps errors to exit codes sees a plain failure.
+    exit_code = 1
+
+
 ERRORS: dict[str, type[WilyError]] = {
     cls.code: cls
     for cls in (
@@ -101,10 +127,18 @@ ERRORS: dict[str, type[WilyError]] = {
         UnsupportedError,
         UnavailableError,
         LeaseRequiredError,
+        LimitError,
     )
 }
 
 
-def error_for(code: str, message: str, *, status: int | None = None) -> WilyError:
+def error_for(
+    code: str,
+    message: str,
+    *,
+    status: int | None = None,
+    reason: str | None = None,
+    details: dict[str, Any] | None = None,
+) -> WilyError:
     """The error class for `code`; an unknown code is a plain `WilyError` carrying the message."""
-    return ERRORS.get(code, WilyError)(message, status=status)
+    return ERRORS.get(code, WilyError)(message, status=status, reason=reason, details=details)

@@ -52,4 +52,5 @@ addopts = "-ra"
 timeout = 60
 markers = [
     "real_app: runs `wily serve` from WILY_BIN; skipped without it (make test-real)",
+    "real_server: starts browsers on the wily server with WILY_API_KEY; skipped without WILY_REAL_SERVER=1 (make test-real-server)",
 ]

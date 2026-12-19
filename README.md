@@ -27,6 +27,16 @@ with Wily.connect() as wily:                       # finds the running app throu
     # print(running.devtools.http_url, running.proxy_server)
 ```
 
+**Remote browsers** need no app at all: `RemoteBrowsers` starts a browser on the wily server with a workspace key
+and gives Playwright its CDP endpoint — see [docs/remote-browsers.md](docs/remote-browsers.md).
+
+```python
+from wily_client import RemoteBrowsers
+
+with RemoteBrowsers() as remote, remote.session() as browser:   # WILY_API_KEY=wily_sk_… (scope `browsers`)
+    print(browser.connect_url)                                   # chromium.connect_over_cdp(...)
+```
+
 Requires Python 3.11+ and a running wily app (or `wily serve` on a machine without a window); profiles and proxies
 need a signed-in account.
 
@@ -38,7 +48,8 @@ need a signed-in account.
 - **Changing this repository:** read [AGENTS.md](AGENTS.md), which points to the shared rules in
   [CLAUDE.md](CLAUDE.md). Follow [docs/development.md](docs/development.md): `make sync`, then `make check`;
   update code, tests, guide and example together, and require green CI before declaring the change ready.
-- This is a client for an **already running local app**, not an app installer or a direct cloud API client.
+- `Wily` is a client for an **already running local app**, not an app installer. `RemoteBrowsers` is the one
+  part that talks to the wily server directly; every browser it starts is charged by the minute until closed.
   Do not create/delete records, sign out, or stop somebody else's browser merely to test the connection.
 
 ## Documentation
@@ -48,6 +59,7 @@ need a signed-in account.
 | [docs/install.md](docs/install.md) | install the library and the app, on each OS |
 | [docs/connecting.md](docs/connecting.md) | how the library finds the app: `desktop.json`, socket, pipe, TCP |
 | [docs/proxies.md](docs/proxies.md) | proxies: create, check, change, import, delete |
+| [docs/remote-browsers.md](docs/remote-browsers.md) | remote browsers on the wily server: create, connect, profiles, live view, limits |
 | [docs/profiles.md](docs/profiles.md) | profiles and folders, safe updates, launching, Playwright |
 | [docs/errors.md](docs/errors.md) | the error classes and what to do with each |
 | [docs/examples/](docs/examples/) | runnable scripts for all of the above |

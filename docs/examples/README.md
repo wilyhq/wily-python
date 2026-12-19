@@ -43,7 +43,25 @@ script's header to `"wily-client @ git+https://github.com/wilyhq/wily-python@v0.
 | [launch_playwright_short.py](launch_playwright_short.py) | the same in one `with wily.profiles.running(...)` block, which stops the profile on the way out | profile name |
 | [attach_running.py](attach_running.py) | a profile already running (started from the app's window or another script): its CDP endpoint, its proxy both ways — the app's local forwarder and the provider's address with the session filled in — Playwright, and stopping it with `--stop` | profile name, `[--stop]` |
 
+### Remote browsers
+
+These need no app: a **workspace key** with the `browsers` scope in `WILY_API_KEY` (app.wily.bot → Settings →
+Workspace keys). Every browser they start is charged by the minute until it is closed; each script closes its own.
+More in [remote browsers](../remote-browsers.md).
+
+| script | shows | arguments |
+|---|---|---|
+| [remote_quickstart.py](remote_quickstart.py) | start a browser, connect Playwright over CDP, a screenshot and a PDF, close it | `[url]` |
+| [remote_reconnect.py](remote_reconnect.py) | disconnect and come back to the same tabs, take the browser over with a new token, extend its time | — |
+| [remote_parallel.py](remote_parallel.py) | many pages over as many browsers as the workspace allows, waiting out `LimitError` | `[url …]` |
+| [remote_profile.py](remote_profile.py) | wear a cloud profile: its fingerprint, and cookies kept from one browser to the next (`persist_profile`) | profile id |
+| [remote_live_view.py](remote_live_view.py) | `live_url` in an iframe: a person acts in the browser, the script carries on | — |
+| [remote_download.py](remote_download.py) | a file fetched through the page, with its cookies, saved here | — |
+| [remote_inspect.py](remote_inspect.py) | live browsers, their tabs and navigations, usage; `--close-all` to clean up | `[--close-all]` |
+| [remote_agent.py](remote_agent.py) | an AI agent (browser-use + Claude) browsing in a remote browser; needs `ANTHROPIC_API_KEY` | `[task]` |
+
 `proxies.py` and `profiles.py` create and delete real records in your account: read them before running.
+`remote_profile.py` changes the cookies of the profile you give it.
 
 ## Against a local checkout
 

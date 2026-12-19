@@ -1,6 +1,6 @@
 # Every gate of this repository runs through make — the same on macOS, Linux and Windows (Git Bash or
 # any shell with GNU make; uv is the only other tool). `make help` lists the targets.
-.PHONY: help sync lint format typecheck imports complexity test test-real examples check build clean
+.PHONY: help sync lint format typecheck imports complexity test test-real test-real-server examples check build clean
 
 UV ?= uv
 # The lowest and a current Python, as CI runs them; `make test PY=3.11` picks one.
@@ -40,6 +40,10 @@ test:  ## Unit and contract tests against a fake app over this OS's own door (so
 test-real:  ## Tests against a real `wily serve` (WILY_BIN=/path/to/wily)
 	@test -n "$(WILY_BIN)" || { echo 'make test-real WILY_BIN=/path/to/wily' >&2; exit 2; }
 	WILY_BIN="$(WILY_BIN)" $(UV_RUN) pytest -q -m real_app
+
+test-real-server:  ## Remote browsers on the real wily server (WILY_API_KEY: a workspace key with `browsers`); spends minutes
+	@test -n "$(WILY_API_KEY)" || { echo 'make test-real-server WILY_API_KEY=wily_sk_…' >&2; exit 2; }
+	WILY_REAL_SERVER=1 $(UV_RUN) pytest -q -m real_server
 
 examples:  ## Byte-compile docs/examples (they also go through ruff and ty in lint)
 	$(UV_RUN) python -m compileall -q docs/examples

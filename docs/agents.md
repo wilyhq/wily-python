@@ -95,6 +95,14 @@ A failed `find` alone is not proof that no matching object exists.
 If cleanup fails, report it and re-read profile state; do not declare a browser stopped or kill
 unrelated OS processes to force that outcome.
 
+### Remote browsers
+
+`RemoteBrowsers` needs a workspace key (`WILY_API_KEY`), not the app. Every browser it starts takes one of the
+workspace's few places and is charged by the minute until it ends, so: use `session(...)` or close in `finally`;
+check `usage()` before starting several; never start browsers merely to test the key (`usage()` does that). A
+browser in `list('live')` that this script did not start belongs to a colleague — do not close it, and do not run
+`close_all()` unless the person asked for a cleanup. `connect_url` and `live_url` carry a token: never log them.
+
 ## Secrets and contract details
 
 - Never log discovery tokens, proxy passwords, credential-bearing URLs or complete request DTOs.

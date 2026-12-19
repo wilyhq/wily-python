@@ -10,7 +10,11 @@ the middle, the app's HTTP API as one adapter at the edge, the Python API as the
 | `wily_client.app_context` | the app itself, health, sign-in on this machine | `wily.app` |
 | `wily_client.proxy_context` | proxies, their checks, imports | `wily.proxies` |
 | `wily_client.profile_context` | profiles, folders, launches, DevTools endpoints | `wily.profiles` |
-| `wily_client.common` | the shared kernel: errors, doors, the HTTP client to the app | — |
+| `wily_client.remote_browser_context` | browsers on the wily server, their tabs, navigations, usage | `RemoteBrowsers` |
+| `wily_client.common` | the shared kernel: errors, doors, the HTTP clients to the app (`LocalApi`) and to the server (`ServerApi`) | — |
+
+`remote_browser_context` has its own composition root, `wily_client/remote_browsers.py`: it needs a workspace key and
+the server, not the app's door, so `RemoteBrowsers` is built without `Wily`.
 
 Contexts never import each other (`import-linter`: *Context independence*). What two of them share lives in
 `common`.

@@ -14,4 +14,4 @@ unused-type-ignore-comment = "ignore"
 
 [analysis]
 # Examples may use a tool the reader installs themselves; the library does not depend on it.
-allowed-unresolved-imports = ["playwright", "playwright.*"]
+allowed-unresolved-imports = ["playwright", "playwright.*", "browser_use", "browser_use.*"]

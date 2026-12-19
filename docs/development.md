@@ -33,6 +33,7 @@ make check         # everything a change must pass
 | `make format` | `ruff check --fix` and `ruff format` |
 | `make test` | pytest against a fake app behind this OS's own door, and behind TCP |
 | `make test-real WILY_BIN=…` | pytest against a real `wily serve` |
+| `make test-real-server WILY_API_KEY=…` | one remote browser on the real wily server, through its whole life; spends a browser-minute |
 | `make examples` | byte-compiles `docs/examples` |
 | `make check` | `lint`, `examples`, `test` |
 | `make build` | wheel and sdist into `dist/` |

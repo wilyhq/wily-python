@@ -10,9 +10,12 @@ GitLab paths, customer names or tokens.
   or a browser; repository tests do not require either.
 - `docs/` — the user guides and `docs/examples/`; `docs/development.md` — the gates; `docs/architecture/OVERVIEW.md`
   — where code goes. **Read OVERVIEW before adding a module**: the layer decides where it lives.
-- `src/wily_client/` — contexts `app_context`, `proxy_context`, `profile_context`, shared kernel `common`,
-  composition root `client.py`.
-- `tests/fake_app.py` — the fake app every test talks to through a real door.
+- `src/wily_client/` — contexts `app_context`, `proxy_context`, `profile_context`, `remote_browser_context`, shared
+  kernel `common`; composition roots `client.py` (`Wily`, the app) and `remote_browsers.py` (`RemoteBrowsers`, the
+  server).
+- `tests/fake_app.py` — the fake app every test talks to through a real door; `tests/fake_server.py` — the fake
+  wily server for `RemoteBrowsers`, over real HTTP. `make test-real-server` runs one browser on the real server and
+  spends its minutes: only with a key meant for it.
 
 ## Gates
 

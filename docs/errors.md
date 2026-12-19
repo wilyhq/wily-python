@@ -15,7 +15,14 @@ Every error the app returns is `{"error": {"code", "exit_code", "message"}}` —
 | `UnsupportedError` | `unsupported` | 8 | the app or server lacks the feature: update the app |
 | `UnavailableError` | `unavailable` | 9 | the app is not running or does not answer: start it, or `wily serve` |
 | `LeaseRequiredError` | `lease_required` | 10 | the device's access lease expired: go online, or sign in with a device code |
+| `LimitError` | `limit` | 1 | a workspace limit of the wily server (HTTP 429): `details` has `kind`, `used`, `limit`, `hint` |
 | `WilyError` | `failure` | 1 | anything else; read `message` |
+
+`RemoteBrowsers` talks to the wily server, not the app: its errors map by HTTP status to the same classes
+(401 `AuthRequiredError` — the key is wrong or expired, 403 `DeniedError`, 404 `NotFoundError`, 409 `ConflictError`,
+422 `UsageError`, 429 `LimitError`, 503 `UnavailableError`, unreachable `NetworkError`). The server's own code is in
+`reason` (`browsers_not_enabled`, `profile_in_use`, `browser_capacity`, …) and its extra fields in `details`;
+both are empty for errors of the app. See [remote browsers](remote-browsers.md#limits-and-errors).
 
 Values a script passes are checked before sending, so a wrong port or protocol raises
 `pydantic.ValidationError`, not one of the above.

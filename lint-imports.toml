@@ -12,6 +12,7 @@ modules = [
     "wily_client.app_context",
     "wily_client.profile_context",
     "wily_client.proxy_context",
+    "wily_client.remote_browser_context",
 ]
 
 
@@ -23,6 +24,7 @@ source_modules = [
     "wily_client.app_context.domains",
     "wily_client.profile_context.domains",
     "wily_client.proxy_context.domains",
+    "wily_client.remote_browser_context.domains",
 ]
 forbidden_modules = [
     "httpx",
@@ -37,6 +39,7 @@ source_modules = [
     "wily_client.app_context.applications",
     "wily_client.profile_context.applications",
     "wily_client.proxy_context.applications",
+    "wily_client.remote_browser_context.applications",
 ]
 forbidden_modules = [
     "httpx",
@@ -45,6 +48,7 @@ forbidden_modules = [
     "wily_client.app_context.infrastructure",
     "wily_client.profile_context.infrastructure",
     "wily_client.proxy_context.infrastructure",
+    "wily_client.remote_browser_context.infrastructure",
 ]
 
 
@@ -56,6 +60,7 @@ containers = [
     "wily_client.app_context",
     "wily_client.profile_context",
     "wily_client.proxy_context",
+    "wily_client.remote_browser_context",
 ]
 layers = [
     "(infrastructure)",
@@ -69,8 +74,8 @@ layers = [
 name = "Only the composition root wires adapters"
 type = "layers"
 layers = [
-    "client",
-    "app_context | profile_context | proxy_context",
+    "client | remote_browsers",
+    "app_context | profile_context | proxy_context | remote_browser_context",
     "common",
 ]
 containers = ["wily_client"]
