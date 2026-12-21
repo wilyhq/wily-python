@@ -34,6 +34,10 @@ class RemoteBrowser(Entity):
     proxy_id: str | None = None
     # The proxy it goes out through, as `scheme://host:port` — the server never returns the login.
     proxy: str | None = None
+    # What it wears: `profile`, a `one_time` persona (a fresh fingerprint, nothing saved), or `none` — the bare core.
+    persona: str = 'none'
+    # The OS its fingerprint claims; None — the bare core (Linux).
+    os: str | None = None
     connection: Connection | None = Field(default=None, repr=False)
 
     @property

@@ -45,8 +45,15 @@ api.wily.bot. A script may use both — for example, create a cloud profile with
 | `metadata` | `{}` | your own labels, up to 4 KB of JSON; shown in `list` and `get` |
 | `profile_id` | — | a cloud profile of the workspace to wear: its fingerprint and newest cookies |
 | `persist_profile` | `False` | with `profile_id`: at a regular end the cookies become the profile's newest state |
+| `os` | `'windows11'` | without `profile_id`: the one-time persona's OS (`windows10`, `macos`, `linux`); `'none'` — the bare core |
 | `proxy_url` | — | your own proxy: `socks5://user:pass@host:port`, `http://…` or `https://…`; not saved anywhere |
 | `proxy_id` | — | a proxy saved in the workspace, instead of `proxy_url` |
+
+Without `profile_id` every browser wears a **one-time persona**: a fresh fingerprint of `os` (screen, GPU, fonts,
+user agent), its time zone, language and position from the address sites see, and nothing saved — its cookies go
+with it, as with a quick profile of an antidetect browser. `browser.persona` says what it wears (`one_time`,
+`profile`, `none`) and `browser.os` which OS. Keep state between runs only when you need it: a cloud profile with
+`profile_id` and `persist_profile=True` (see `docs/examples/remote_profile.py`).
 
 Without a proxy a remote browser goes out from the server's own address, a data centre one: many sites answer it
 with a captcha. With `proxy_url` the login reaches the server's forwarder only, never the browser, and is wiped

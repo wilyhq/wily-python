@@ -52,7 +52,7 @@ class RemoteBrowserApplication:
         """A new browser, `running` and with its `connect_url` — or, with `wait=False`, as soon as it is accepted.
 
         Fields are those of `BrowserRequest`: `timeout_s`, `viewport`, `metadata`, `profile_id`, `persist_profile`,
-        `proxy_url`, `proxy_id`.
+        `proxy_url`, `proxy_id`, `os`.
         A browser that fails to start raises `UnavailableError` and is closed; so is one still not running after
         `wait_timeout` seconds.
         """

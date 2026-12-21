@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -33,6 +33,9 @@ class BrowserRequest(DataTransferObject):
       `https://…`. The login reaches the server's forwarder only, never the browser, and is wiped when the browser
       ends. WebRTC's UDP goes through a SOCKS5 proxy and is blocked over HTTP. With `profile_id`, its time zone,
       language and position follow this proxy's exit.
+    - `os` — without `profile_id`: the one-time persona's OS — `windows11` (the default), `windows10`, `macos`,
+      `linux`. Each browser gets a fresh fingerprint of it (screen, GPU, fonts, user agent) and its time zone,
+      language and position from the address sites see; nothing is saved. `none` — the bare core, a Linux server.
     - `proxy_id` — a proxy saved in the workspace instead. One of the two; without either, a browser goes out
       from the server's own address.
     """
@@ -45,6 +48,7 @@ class BrowserRequest(DataTransferObject):
     proxy_id: str | None = None
     # Not SecretStr: the body is dumped as JSON, and a SecretStr would go out masked. Kept out of repr.
     proxy_url: str | None = Field(default=None, repr=False)
+    os: Literal['windows11', 'windows10', 'macos', 'linux', 'none'] | None = None
 
     @field_validator('viewport')
     @classmethod
@@ -63,6 +67,12 @@ class BrowserRequest(DataTransferObject):
         if value is not None and len(json.dumps(value, ensure_ascii=False).encode()) > METADATA_MAX_BYTES:
             raise ValueError(f'metadata is at most {METADATA_MAX_BYTES} bytes of JSON')
         return value
+
+    @model_validator(mode='after')
+    def _os_without_profile(self) -> BrowserRequest:
+        if self.os and self.profile_id:
+            raise ValueError("os is for a browser without profile_id: the profile's own OS is worn")
+        return self
 
     @model_validator(mode='after')
     def _one_proxy(self) -> BrowserRequest:

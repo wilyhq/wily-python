@@ -163,6 +163,8 @@ def test_a_profile_of_the_workspace_is_sent_and_kept(remote: RemoteBrowsers, ser
         {'metadata': {'blob': 'x' * 5000}},
         {'persist_profile': True},
         {'proxy_id': 'p', 'proxy_url': 'socks5://proxy.example.com:1080'},
+        {'os': 'macos', 'profile_id': 'p'},
+        {'os': 'beos'},
     ],
 )
 def test_bad_requests_fail_before_sending(remote: RemoteBrowsers, server: FakeServer, fields: dict) -> None:
