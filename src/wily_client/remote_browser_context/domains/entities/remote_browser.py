@@ -31,6 +31,9 @@ class RemoteBrowser(Entity):
     browser_ms: int = 0
     profile_id: str | None = None
     persist_profile: bool = False
+    proxy_id: str | None = None
+    # The proxy it goes out through, as `scheme://host:port` — the server never returns the login.
+    proxy: str | None = None
     connection: Connection | None = Field(default=None, repr=False)
 
     @property

@@ -23,12 +23,18 @@ class BrowserRequest(DataTransferObject):
 
     - `timeout_s` — how long it lives, from 60 s; the workspace caps it (`browser_timeout_max_s`, 1800 by default).
     - `profile_id` — a cloud profile of the workspace to wear: its fingerprint and newest cookies. A local profile
-      or one with a proxy is refused (`browser_profile_unsupported`); open elsewhere — `ConflictError`.
+      is refused (`browser_profile_unsupported`); open elsewhere — `ConflictError`. A profile with its own proxy
+      goes out through it, and its time zone, language and position follow that proxy's exit.
     - `persist_profile` — with `profile_id`: at a regular end the browser's cookies become the profile's newest
       state, so the next browser (or the desktop app) starts signed in.
     - `metadata` — your own labels, up to 4 KB of JSON.
 
-    A proxy is not offered yet: remote browsers go out from the server's own address.
+    - `proxy_url` — your own proxy, not saved anywhere: `socks5://user:pass@host:port`, `http://…` or
+      `https://…`. The login reaches the server's forwarder only, never the browser, and is wiped when the browser
+      ends. WebRTC's UDP goes through a SOCKS5 proxy and is blocked over HTTP. With `profile_id`, its time zone,
+      language and position follow this proxy's exit.
+    - `proxy_id` — a proxy saved in the workspace instead. One of the two; without either, a browser goes out
+      from the server's own address.
     """
 
     timeout_s: int | None = Field(default=None, ge=TIMEOUT_MIN_S)
@@ -36,6 +42,9 @@ class BrowserRequest(DataTransferObject):
     metadata: dict[str, Any] | None = None
     profile_id: str | None = None
     persist_profile: bool | None = None
+    proxy_id: str | None = None
+    # Not SecretStr: the body is dumped as JSON, and a SecretStr would go out masked. Kept out of repr.
+    proxy_url: str | None = Field(default=None, repr=False)
 
     @field_validator('viewport')
     @classmethod
@@ -54,6 +63,12 @@ class BrowserRequest(DataTransferObject):
         if value is not None and len(json.dumps(value, ensure_ascii=False).encode()) > METADATA_MAX_BYTES:
             raise ValueError(f'metadata is at most {METADATA_MAX_BYTES} bytes of JSON')
         return value
+
+    @model_validator(mode='after')
+    def _one_proxy(self) -> BrowserRequest:
+        if self.proxy_id and self.proxy_url:
+            raise ValueError('one proxy: proxy_id or proxy_url, not both')
+        return self
 
     @model_validator(mode='after')
     def _persist_needs_profile(self) -> BrowserRequest:

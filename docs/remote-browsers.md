@@ -45,8 +45,15 @@ api.wily.bot. A script may use both — for example, create a cloud profile with
 | `metadata` | `{}` | your own labels, up to 4 KB of JSON; shown in `list` and `get` |
 | `profile_id` | — | a cloud profile of the workspace to wear: its fingerprint and newest cookies |
 | `persist_profile` | `False` | with `profile_id`: at a regular end the cookies become the profile's newest state |
+| `proxy_url` | — | your own proxy: `socks5://user:pass@host:port`, `http://…` or `https://…`; not saved anywhere |
+| `proxy_id` | — | a proxy saved in the workspace, instead of `proxy_url` |
 
-A proxy is not offered yet: remote browsers go out from the server's own address.
+Without a proxy a remote browser goes out from the server's own address, a data centre one: many sites answer it
+with a captcha. With `proxy_url` the login reaches the server's forwarder only, never the browser, and is wiped
+when the browser ends. WebRTC's UDP goes through a SOCKS5 proxy (UDP ASSOCIATE) and is blocked over HTTP, so a
+page never sees the server's address. A profile with its own proxy goes out through it; with `profile_id`, the
+time zone, language and position follow the exit of whichever proxy the browser uses — so a profile set to take
+its geo from the proxy matches the exit by itself. See `docs/examples/remote_proxy.py`.
 
 ## The life of a browser
 
